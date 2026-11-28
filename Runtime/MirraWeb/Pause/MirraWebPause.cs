@@ -11,6 +11,7 @@ namespace MirraGames.SDK.MirraWeb {
         [DllImport(Naming.InternalDll)] private static extern bool mirraSDK_pause_isPaused();
         [DllImport(Naming.InternalDll)] private static extern void mirraSDK_pause_onPauseChange(DelegateInt onPauseChange);
         [DllImport(Naming.InternalDll)] private static extern bool mirraSDK_pause_ignoresWindowFocus();
+        [DllImport(Naming.InternalDll)] private static extern void mirraSDK_pause_onPagePress(DelegateVoid onPagePress);
 
         [MonoPInvokeCallback(typeof(DelegateVoid))]
         private static void OnPauseChangeCallback(int senderId, int isPaused) {
@@ -24,6 +25,18 @@ namespace MirraGames.SDK.MirraWeb {
 
         private static event Action<bool> OnExternalPauseChange;
 
+        [MonoPInvokeCallback(typeof(DelegateVoid))]
+        private static void OnPagePressCallback(int senderId) {
+            try {
+                OnPagePress?.Invoke();
+            }
+            catch (Exception exception) {
+                Logger.CreateError(typeof(MirraWebPause), exception);
+            }
+        }
+
+        private static event Action OnPagePress;
+
         /// <summary>
         /// Whether Unity focus and application pause callbacks pause the game. Platforms that dictate pause themselves turn this off.
         /// </summary>
@@ -36,6 +49,13 @@ namespace MirraGames.SDK.MirraWeb {
                 eventDispatcher.OnApplicationFocus += OnApplicationFocus;
                 eventDispatcher.OnApplicationPause += OnApplicationPause;
                 eventDispatcher.LateUpdate += ReleaseFocusOnInput;
+                try {
+                    OnPagePress += ReleaseFocusPause;
+                    mirraSDK_pause_onPagePress(OnPagePressCallback);
+                }
+                catch (Exception exception) {
+                    Logger.CreateError(this, exception);
+                }
             }
             try {
                 mirraSDK_pause_onPauseChange(OnPauseChangeCallback);
@@ -91,7 +111,7 @@ namespace MirraGames.SDK.MirraWeb {
         /// releases a focus pause that is still held for any other reason.
         /// </summary>
         private void ReleaseFocusOnInput() {
-#if ENABLE_LEGACY_INPUT_MANAGER || (ENABLE_INPUT_SYSTEM && MIRRASDK_INPUT_SYSTEM)
+#if ENABLE_LEGACY_INPUT_MANAGER
             if (isFocusLost && HasPressThisFrame()) {
                 ReleaseFocusPause();
             }
@@ -104,16 +124,6 @@ namespace MirraGames.SDK.MirraWeb {
             for (int index = 0; index < global::UnityEngine.Input.touchCount; index++) {
                 if (global::UnityEngine.Input.GetTouch(index).phase == global::UnityEngine.TouchPhase.Began) return true;
             }
-            return false;
-        }
-#elif ENABLE_INPUT_SYSTEM && MIRRASDK_INPUT_SYSTEM
-        private static bool HasPressThisFrame() {
-            global::UnityEngine.InputSystem.Keyboard keyboard = global::UnityEngine.InputSystem.Keyboard.current;
-            if (keyboard != null && keyboard.anyKey.wasPressedThisFrame) return true;
-            global::UnityEngine.InputSystem.Mouse mouse = global::UnityEngine.InputSystem.Mouse.current;
-            if (mouse != null && (mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame || mouse.middleButton.wasPressedThisFrame)) return true;
-            global::UnityEngine.InputSystem.Touchscreen touchscreen = global::UnityEngine.InputSystem.Touchscreen.current;
-            if (touchscreen != null && touchscreen.primaryTouch.press.wasPressedThisFrame) return true;
             return false;
         }
 #endif

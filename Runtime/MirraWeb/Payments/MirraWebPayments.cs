@@ -17,6 +17,7 @@ namespace MirraGames.SDK.MirraWeb {
         [DllImport(Naming.InternalDll)] private static extern bool mirraSDK_payments_isProductPurchased(string productTag);
         [DllImport(Naming.InternalDll)] private static extern void mirraSDK_payments_purchase(int senderId, string productTag, DelegateVoid onSuccess, DelegateVoid onError);
         [DllImport(Naming.InternalDll)] private static extern void mirraSDK_payments_updatePurchases(int senderId, DelegateString onSuccess);
+        [DllImport(Naming.InternalDll)] private static extern bool mirraSDK_payments_isAvailable();
 
         [MonoPInvokeCallback(typeof(DelegateVoid))]
         private static void OnPurchaseSuccess(int senderId) {
@@ -72,6 +73,22 @@ namespace MirraGames.SDK.MirraWeb {
 
         public MirraWebPayments(IData data) : base(data) {
             SetInitialized();
+        }
+
+        /// <summary>
+        /// Read from the web layer, which reports false on portals without payments (CrazyGames). Falls back to the
+        /// previous default of true when the web layer cannot be called.
+        /// </summary>
+        public override bool IsPaymentsAvailable {
+            get {
+                try {
+                    return mirraSDK_payments_isAvailable();
+                }
+                catch (Exception exception) {
+                    Logger.CreateError(this, nameof(IsPaymentsAvailable), exception);
+                    return true;
+                }
+            }
         }
 
         protected override ProductData GetProductDataImpl(string productTag) {

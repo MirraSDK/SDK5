@@ -30,7 +30,7 @@ namespace MirraGames.SDK.MirraWeb {
         public override string AddressablesProviderName { get; } = "UnityEngineAddressables";
         public override string AssetBundlesProviderName { get; } = "UnityEngineAssetBundles";
         public override string StreamingAssetsProviderName { get; } = "UnityEngineStreamingAssets";
-        public override string AudioProviderName { get; } = "UnityEngineAudio";
+        public override string AudioProviderName { get; } = nameof(MirraWebAudio);
         public override string BootstrapProviderName { get; } = nameof(MirraWebBootstrap);
         public override string DataProviderName { get; } = nameof(MirraWebData);
         public override string DeviceBrowserProviderName { get; } = nameof(MirraWebDeviceBrowser);

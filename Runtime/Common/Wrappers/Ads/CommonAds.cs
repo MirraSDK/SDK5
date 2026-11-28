@@ -87,13 +87,13 @@ namespace MirraGames.SDK.Common
                 // Check availability
                 if (!IsInterstitialAvailable)
                 {
-                    Logger.CreateError(this, "Interstitial not available");
+                    Logger.CreateWarning(this, "Interstitial not available");
                     parameters.OnClose?.Invoke(false);
                     return;
                 }
                 if (IsInterstitialVisible)
                 {
-                    Logger.CreateError(this, "Interstitial already visible");
+                    Logger.CreateWarning(this, "Interstitial already visible");
                     parameters.OnClose?.Invoke(false);
                     return;
                 }
@@ -105,7 +105,7 @@ namespace MirraGames.SDK.Common
                     double interstitialSeconds = interstitialTimeSpan.TotalSeconds;
                     if (interstitialSeconds < parameters.AdsIntervalSeconds)
                     {
-                        Logger.CreateError(this, "Interstitial frequency capped (interstitial)", parameters.AdsIntervalSeconds - interstitialSeconds, "seconds left");
+                        Logger.CreateWarning(this, "Interstitial frequency capped (interstitial)", parameters.AdsIntervalSeconds - interstitialSeconds, "seconds left");
                         parameters.OnClose?.Invoke(false);
                         return;
                     }
@@ -116,7 +116,7 @@ namespace MirraGames.SDK.Common
                     double rewardedSeconds = rewardedTimeSpan.TotalSeconds;
                     if (rewardedSeconds < parameters.AdsIntervalSeconds)
                     {
-                        Logger.CreateError(this, "Interstitial frequency capped (rewarded)", parameters.AdsIntervalSeconds - rewardedSeconds, "seconds left");
+                        Logger.CreateWarning(this, "Interstitial frequency capped (rewarded)", parameters.AdsIntervalSeconds - rewardedSeconds, "seconds left");
                         parameters.OnClose?.Invoke(false);
                         return;
                     }
@@ -191,13 +191,13 @@ namespace MirraGames.SDK.Common
                 // Check availability
                 if (!IsRewardedAvailable)
                 {
-                    Logger.CreateError(this, "Rewarded not available");
+                    Logger.CreateWarning(this, "Rewarded not available");
                     parameters.OnClose?.Invoke(false);
                     return;
                 }
                 if (IsRewardedVisible)
                 {
-                    Logger.CreateError(this, "Rewarded already visible");
+                    Logger.CreateWarning(this, "Rewarded already visible");
                     parameters.OnClose?.Invoke(false);
                     return;
                 }

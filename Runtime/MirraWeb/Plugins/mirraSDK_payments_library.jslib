@@ -1,5 +1,12 @@
 const mirraSDK_payments_library = {
 
+    // Portals without payments report false; true until the instance exists, as before this flag.
+    mirraSDK_payments_isAvailable: function () {
+        const payments = Module.mirraSDK && Module.mirraSDK.payments;
+        if (!payments) return true;
+        return payments.isAvailable !== false;
+    },
+
     mirraSDK_payments_getProductPrice: function (productTagUTF8) {
         const productTag = UTF8ToString(productTagUTF8);
         return Module.mirraSDK.payments.getProductPrice(productTag);

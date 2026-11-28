@@ -10,6 +10,8 @@ namespace MirraGames.SDK.MirraWeb {
 
         [DllImport(Naming.InternalDll)] private static extern bool mirraSDK_pause_isPaused();
         [DllImport(Naming.InternalDll)] private static extern void mirraSDK_pause_onPauseChange(DelegateInt onPauseChange);
+        [DllImport(Naming.InternalDll)] private static extern bool mirraSDK_pause_ignoresWindowFocus();
+        [DllImport(Naming.InternalDll)] private static extern void mirraSDK_pause_onPagePress(DelegateVoid onPagePress);
 
         [MonoPInvokeCallback(typeof(DelegateVoid))]
         private static void OnPauseChangeCallback(int senderId, int isPaused) {
@@ -23,6 +25,18 @@ namespace MirraGames.SDK.MirraWeb {
 
         private static event Action<bool> OnExternalPauseChange;
 
+        [MonoPInvokeCallback(typeof(DelegateVoid))]
+        private static void OnPagePressCallback(int senderId) {
+            try {
+                OnPagePress?.Invoke();
+            }
+            catch (Exception exception) {
+                Logger.CreateError(typeof(MirraWebPause), exception);
+            }
+        }
+
+        private static event Action OnPagePress;
+
         /// <summary>
         /// Whether Unity focus and application pause callbacks pause the game. Platforms that dictate pause themselves turn this off.
         /// </summary>
@@ -35,6 +49,13 @@ namespace MirraGames.SDK.MirraWeb {
                 eventDispatcher.OnApplicationFocus += OnApplicationFocus;
                 eventDispatcher.OnApplicationPause += OnApplicationPause;
                 eventDispatcher.LateUpdate += ReleaseFocusOnInput;
+                try {
+                    OnPagePress += ReleaseFocusPause;
+                    mirraSDK_pause_onPagePress(OnPagePressCallback);
+                }
+                catch (Exception exception) {
+                    Logger.CreateError(this, exception);
+                }
             }
             try {
                 mirraSDK_pause_onPauseChange(OnPauseChangeCallback);
@@ -50,8 +71,23 @@ namespace MirraGames.SDK.MirraWeb {
         }
 
         public void OnApplicationFocus(bool focusStatus) {
+            if (IgnoresWindowFocus()) return;
             isFocusLost = !focusStatus;
             Register(nameof(OnApplicationFocus), !focusStatus);
+        }
+
+        /// <summary>
+        /// Unity reports a window blur as focus loss, which a click outside the game frame causes. Portals that forbid a
+        /// pause for that (CrazyGames) set the web flag; tab hide, ads and platform events still pause there.
+        /// </summary>
+        private bool IgnoresWindowFocus() {
+            try {
+                return mirraSDK_pause_ignoresWindowFocus();
+            }
+            catch (Exception exception) {
+                Logger.CreateError(this, nameof(IgnoresWindowFocus), exception);
+                return false;
+            }
         }
 
         /// <summary>

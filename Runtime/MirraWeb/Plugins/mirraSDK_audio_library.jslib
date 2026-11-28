@@ -6,7 +6,10 @@ const mirraSDK_audio_library = {
         Module.waitForMirraSDK().then(() => {
             const game = Module.mirraSDK.game;
             if (!game) return;
-            Module.invokeMonoPCallback(-1, onMutedChangePtr, game.isMuted);
+            // Unity starts unmuted; reporting an initial false would reset the volume the game may have set meanwhile.
+            if (game.isMuted) {
+                Module.invokeMonoPCallback(-1, onMutedChangePtr, true);
+            }
             game.subscribeToMuteChange((isMuted) => {
                 Module.invokeMonoPCallback(-1, onMutedChangePtr, isMuted);
             });

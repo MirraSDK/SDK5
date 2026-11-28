@@ -7,8 +7,9 @@ using System.Runtime.InteropServices;
 namespace MirraGames.SDK.MirraWeb {
 
     /// <summary>
-    /// Unity audio that also follows the mute setting of the portal (CrazyGames). The web layer reports the setting once
-    /// its instance exists and on every change; on portals without such a setting nothing is reported.
+    /// Unity audio that also follows the mute setting of the portal (CrazyGames). Once its instance exists the web layer
+    /// reports an initial mute (never an initial unmute, which would reset the volume) and then every change; on portals
+    /// without such a setting nothing is reported.
     /// </summary>
     [Provider(typeof(IAudio))]
     public class MirraWebAudio : UnityEngineAudio {

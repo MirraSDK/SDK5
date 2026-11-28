@@ -10,6 +10,7 @@ namespace MirraGames.SDK.MirraWeb {
 
         [DllImport(Naming.InternalDll)] private static extern bool mirraSDK_pause_isPaused();
         [DllImport(Naming.InternalDll)] private static extern void mirraSDK_pause_onPauseChange(DelegateInt onPauseChange);
+        [DllImport(Naming.InternalDll)] private static extern bool mirraSDK_pause_ignoresWindowFocus();
 
         [MonoPInvokeCallback(typeof(DelegateVoid))]
         private static void OnPauseChangeCallback(int senderId, int isPaused) {
@@ -50,8 +51,23 @@ namespace MirraGames.SDK.MirraWeb {
         }
 
         public void OnApplicationFocus(bool focusStatus) {
+            if (IgnoresWindowFocus()) return;
             isFocusLost = !focusStatus;
             Register(nameof(OnApplicationFocus), !focusStatus);
+        }
+
+        /// <summary>
+        /// Unity reports a window blur as focus loss, which a click outside the game frame causes. Portals that forbid a
+        /// pause for that (CrazyGames) set the web flag; tab hide, ads and platform events still pause there.
+        /// </summary>
+        private bool IgnoresWindowFocus() {
+            try {
+                return mirraSDK_pause_ignoresWindowFocus();
+            }
+            catch (Exception exception) {
+                Logger.CreateError(this, nameof(IgnoresWindowFocus), exception);
+                return false;
+            }
         }
 
         /// <summary>
@@ -75,7 +91,7 @@ namespace MirraGames.SDK.MirraWeb {
         /// releases a focus pause that is still held for any other reason.
         /// </summary>
         private void ReleaseFocusOnInput() {
-#if ENABLE_LEGACY_INPUT_MANAGER
+#if ENABLE_LEGACY_INPUT_MANAGER || (ENABLE_INPUT_SYSTEM && MIRRASDK_INPUT_SYSTEM)
             if (isFocusLost && HasPressThisFrame()) {
                 ReleaseFocusPause();
             }
@@ -88,6 +104,16 @@ namespace MirraGames.SDK.MirraWeb {
             for (int index = 0; index < global::UnityEngine.Input.touchCount; index++) {
                 if (global::UnityEngine.Input.GetTouch(index).phase == global::UnityEngine.TouchPhase.Began) return true;
             }
+            return false;
+        }
+#elif ENABLE_INPUT_SYSTEM && MIRRASDK_INPUT_SYSTEM
+        private static bool HasPressThisFrame() {
+            global::UnityEngine.InputSystem.Keyboard keyboard = global::UnityEngine.InputSystem.Keyboard.current;
+            if (keyboard != null && keyboard.anyKey.wasPressedThisFrame) return true;
+            global::UnityEngine.InputSystem.Mouse mouse = global::UnityEngine.InputSystem.Mouse.current;
+            if (mouse != null && (mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame || mouse.middleButton.wasPressedThisFrame)) return true;
+            global::UnityEngine.InputSystem.Touchscreen touchscreen = global::UnityEngine.InputSystem.Touchscreen.current;
+            if (touchscreen != null && touchscreen.primaryTouch.press.wasPressedThisFrame) return true;
             return false;
         }
 #endif

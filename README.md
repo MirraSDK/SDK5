@@ -55,3 +55,4 @@ These web platforms are recognized automatically by integrated `mirraSDK.js` fra
 - 2022.3.x*
 - 6.0.x*
 - 6.3.x*
+- 6.6.x*

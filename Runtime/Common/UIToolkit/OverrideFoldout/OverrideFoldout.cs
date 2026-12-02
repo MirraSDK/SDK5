@@ -50,6 +50,7 @@ namespace MirraGames.SDK.Common {
             });
         }
 
+#if !UNITY_6000_0_OR_NEWER
         public new class UxmlTraits : VisualElement.UxmlTraits {
 
             private readonly UxmlStringAttributeDescription textProperty = new() {
@@ -76,6 +77,7 @@ namespace MirraGames.SDK.Common {
             }
 
         }
+#endif
 
         public override VisualElement contentContainer {
             get => this.Q<VisualElement>(CONTENT_CONTAINER_NAME);

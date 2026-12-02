@@ -4,7 +4,10 @@ using UnityEngine.UIElements;
 
 namespace MirraGames.SDK.UIElements {
 
-    public class GridViewport : VisualElement {
+#if UNITY_6000_0_OR_NEWER
+    [UxmlElement]
+#endif
+    public partial class GridViewport : VisualElement {
 
         private const string GridColorName = "Grid-Color";
         private static readonly Color GridColorDefault = new(0.13f, 0.13f, 0.13f);
@@ -22,6 +25,7 @@ namespace MirraGames.SDK.UIElements {
         private const float DefaultGridOffsetX = 50.0f;
         private const float DefaultGridOffsetY = 50.0f;
 
+#if !UNITY_6000_0_OR_NEWER
         public new class UxmlFactory : UxmlFactory<GridViewport, UxmlTraits> { }
 
         public new class UxmlTraits : VisualElement.UxmlTraits {
@@ -38,6 +42,7 @@ namespace MirraGames.SDK.UIElements {
             }
 
         }
+#endif
 
         private int pointerId = -1;
         private Vector2 pointerDownPosition = Vector2.zero;
@@ -81,7 +86,12 @@ namespace MirraGames.SDK.UIElements {
             get => this.Q<VisualElement>(Naming.USS.ContentContainer);
         }
 
+#if UNITY_6000_0_OR_NEWER
+        [UxmlAttribute("grid-color", "Grid-Color")]
+        public Color GridColor { get; set; } = GridColorDefault;
+#else
         public Color GridColor { get; set; } = Color.black;
+#endif
 
         public float GridOffsetX { get; set; } = DefaultGridOffsetX;
         public float GridOffsetY { get; set; } = DefaultGridOffsetY;

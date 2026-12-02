@@ -19,7 +19,7 @@ namespace MirraGames.SDK.Editor
         // DreamsTemplate serves every portal; this template variable switches it to YouTube Playables mode.
         private const string YouTubeTemplateVariable = "YOUTUBE_PLAYABLES";
 
-        // The variable's value before a YouTube build switched it on, restored once that build ends.
+        // The variable's value before a WebGL build set it from the build configuration, restored once that build ends.
         private static bool isYouTubeVariableSet;
         private static string previousYouTubeVariableValue;
 
@@ -37,10 +37,12 @@ namespace MirraGames.SDK.Editor
 
         public void OnPreprocessBuild(BuildReport report)
         {
-            if (!IsYouTubeBuild()) return;
+            if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.WebGL) return;
+            bool isYouTubeBuild = IsYouTubeBuild();
+            ApplyYouTubeTemplateVariable(isYouTubeBuild);
+            if (!isYouTubeBuild) return;
             Debug.Log("<color=cyan>[YouTubePlayables] PRE-BUILD: Template found. Disabling compression...</color>");
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
-            EnableYouTubeTemplateVariable();
         }
 
         public void OnPostprocessBuild(BuildReport report)
@@ -64,22 +66,24 @@ namespace MirraGames.SDK.Editor
             ProcessBuildFolder(report.summary.outputPath);
         }
 
-        // A template that declares YOUTUBE_PLAYABLES (DreamsTemplate) gets it switched on for a YouTube build. Unity passes
+        // In a template that declares YOUTUBE_PLAYABLES (DreamsTemplate) the build configuration alone decides the mode: true
+        // for the YouTube Playables configuration, false for every other build, whatever Player Settings hold. Unity passes
         // a custom template variable only when its name is registered for the project, so the name is registered first.
-        private static void EnableYouTubeTemplateVariable()
+        private static void ApplyYouTubeTemplateVariable(bool isYouTubeBuild)
         {
             if (!TemplateDeclares(YouTubeTemplateVariable)) return;
             if (!RegisterTemplateVariable(YouTubeTemplateVariable))
             {
-                Debug.LogWarning($"[YouTubePlayables] This editor has no PlayerSettings.templateCustomKeys. Set {YouTubeTemplateVariable} to true in Player Settings.");
+                Debug.LogWarning($"[YouTubePlayables] This editor has no PlayerSettings.templateCustomKeys. Set {YouTubeTemplateVariable} to {(isYouTubeBuild ? "true" : "false")} in Player Settings.");
                 return;
             }
+            string value = isYouTubeBuild ? "true" : "false";
             if (!isYouTubeVariableSet) previousYouTubeVariableValue = PlayerSettings.GetTemplateCustomValue(YouTubeTemplateVariable);
             isYouTubeVariableSet = true;
-            PlayerSettings.SetTemplateCustomValue(YouTubeTemplateVariable, "true");
+            PlayerSettings.SetTemplateCustomValue(YouTubeTemplateVariable, value);
             // A failed build may skip the post-build callback; the editor restores the value once the build is over.
             EditorApplication.delayCall += RestoreYouTubeTemplateVariable;
-            Debug.Log($"<color=cyan>[YouTubePlayables] PRE-BUILD: {YouTubeTemplateVariable} set to true for this build.</color>");
+            Debug.Log($"<color=cyan>[YouTubePlayables] PRE-BUILD: {YouTubeTemplateVariable} set to {value} for this build.</color>");
         }
 
         private static void RestoreYouTubeTemplateVariable()

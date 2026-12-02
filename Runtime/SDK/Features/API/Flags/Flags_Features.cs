@@ -5,9 +5,14 @@ using UnityEngine.UIElements;
 
 namespace MirraGames.SDK.Features {
 
-    public class Flags_Features : FeaturesContainer {
+#if UNITY_6000_0_OR_NEWER
+    [UxmlElement]
+#endif
+    public partial class Flags_Features : FeaturesContainer {
 
+#if !UNITY_6000_0_OR_NEWER
         public new class UxmlFactory : UxmlFactory<Flags_Features> { }
+#endif
 
         public Flags_Features() {
             SetInfo("Flags", nameof(IFlags), nameof(FlagsProvider));

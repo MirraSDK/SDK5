@@ -5,9 +5,14 @@ using UnityEngine.UIElements;
 
 namespace MirraGames.SDK.Features {
 
-    public class Data_Features : FeaturesContainer {
+#if UNITY_6000_0_OR_NEWER
+    [UxmlElement]
+#endif
+    public partial class Data_Features : FeaturesContainer {
 
+#if !UNITY_6000_0_OR_NEWER
         public new class UxmlFactory : UxmlFactory<Data_Features> { }
+#endif
 
         public Data_Features() {
             SetInfo("Data", nameof(IData), nameof(DataProvider));

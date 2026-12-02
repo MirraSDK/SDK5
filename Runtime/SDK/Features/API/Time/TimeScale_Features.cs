@@ -4,9 +4,14 @@ using UnityEngine.UIElements;
 
 namespace MirraGames.SDK.Features {
 
-    public class TimeScale_Features : FeaturesContainer {
+#if UNITY_6000_0_OR_NEWER
+    [UxmlElement]
+#endif
+    public partial class TimeScale_Features : FeaturesContainer {
 
+#if !UNITY_6000_0_OR_NEWER
         public new class UxmlFactory : UxmlFactory<TimeScale_Features> { }
+#endif
 
         public TimeScale_Features() {
             SetInfo("Time Scale", nameof(ITime), nameof(TimeScaleProvider));

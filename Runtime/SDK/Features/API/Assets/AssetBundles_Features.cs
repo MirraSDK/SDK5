@@ -5,9 +5,14 @@ using UnityEngine.UIElements;
 
 namespace MirraGames.SDK.Features {
 
-    public class AssetBundles_Features : FeaturesContainer {
+#if UNITY_6000_0_OR_NEWER
+    [UxmlElement]
+#endif
+    public partial class AssetBundles_Features : FeaturesContainer {
 
+#if !UNITY_6000_0_OR_NEWER
         public new class UxmlFactory : UxmlFactory<AssetBundles_Features> { }
+#endif
 
         public AssetBundles_Features() {
             SetInfo("Asset Bundles", nameof(IAssets), nameof(AssetBundlesProvider));

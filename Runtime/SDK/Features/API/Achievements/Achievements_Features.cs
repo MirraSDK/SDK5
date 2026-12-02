@@ -5,9 +5,14 @@ using UnityEngine.UIElements;
 
 namespace MirraGames.SDK.Features {
 
-    public class Achievements_Features : FeaturesContainer {
+#if UNITY_6000_0_OR_NEWER
+    [UxmlElement]
+#endif
+    public partial class Achievements_Features : FeaturesContainer {
 
+#if !UNITY_6000_0_OR_NEWER
         public new class UxmlFactory : UxmlFactory<Achievements_Features> { }
+#endif
 
         public Achievements_Features() {
             SetInfo("Achievements", nameof(IAchievements), nameof(AchievementsProvider));

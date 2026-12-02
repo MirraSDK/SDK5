@@ -4,9 +4,14 @@ using UnityEngine.UIElements;
 
 namespace MirraGames.SDK.Features {
 
-    public class Audio_Features : FeaturesContainer {
+#if UNITY_6000_0_OR_NEWER
+    [UxmlElement]
+#endif
+    public partial class Audio_Features : FeaturesContainer {
 
+#if !UNITY_6000_0_OR_NEWER
         public new class UxmlFactory : UxmlFactory<Audio_Features> { }
+#endif
 
         public Audio_Features() {
             SetInfo("Audio", nameof(IAudio), nameof(AudioProvider));

@@ -4,9 +4,14 @@ using UnityEngine.UIElements;
 
 namespace MirraGames.SDK.Features {
 
-    public class DateTime_Features : FeaturesContainer {
+#if UNITY_6000_0_OR_NEWER
+    [UxmlElement]
+#endif
+    public partial class DateTime_Features : FeaturesContainer {
 
+#if !UNITY_6000_0_OR_NEWER
         public new class UxmlFactory : UxmlFactory<DateTime_Features> { }
+#endif
 
         public DateTime_Features() {
             SetInfo("Date Time", nameof(ITime), nameof(DateTimeProvider));

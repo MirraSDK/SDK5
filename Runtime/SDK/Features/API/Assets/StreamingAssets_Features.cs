@@ -5,11 +5,16 @@ using UnityEngine.UIElements;
 
 namespace MirraGames.SDK.Features {
 
-    public class StreamingAssets_Features : FeaturesContainer {
+#if UNITY_6000_0_OR_NEWER
+    [UxmlElement]
+#endif
+    public partial class StreamingAssets_Features : FeaturesContainer {
 
         private static bool isAudioClipClicked = false;
 
+#if !UNITY_6000_0_OR_NEWER
         public new class UxmlFactory : UxmlFactory<StreamingAssets_Features> { }
+#endif
 
         public StreamingAssets_Features() {
             SetInfo("Streaming Assets", nameof(IAssets), nameof(StreamingAssetsProvider));

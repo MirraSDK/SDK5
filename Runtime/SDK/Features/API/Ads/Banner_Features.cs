@@ -4,9 +4,14 @@ using UnityEngine.UIElements;
 
 namespace MirraGames.SDK.Features {
 
-    public class BannerFeatures : FeaturesContainer {
+#if UNITY_6000_0_OR_NEWER
+    [UxmlElement]
+#endif
+    public partial class BannerFeatures : FeaturesContainer {
 
+#if !UNITY_6000_0_OR_NEWER
         public new class UxmlFactory : UxmlFactory<BannerFeatures> { }
+#endif
 
         public BannerFeatures() {
             SetInfo("Banner", nameof(IAds), nameof(AdsProvider));

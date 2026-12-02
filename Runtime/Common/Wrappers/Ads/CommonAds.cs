@@ -122,17 +122,18 @@ namespace MirraGames.SDK.Common
                     }
                 }
                 // Invoke interstitial
+                // Game callbacks run guarded: an exception in them must never skip the ad pause or its release.
                 void onOpenCallback()
                 {
                     Logger.CreateText(this, nameof(onOpenCallback));
-                    parameters.OnOpen?.Invoke();
+                    InvokeGuarded(parameters.OnOpen, nameof(InterstitialParameters.OnOpen));
                     PauseSourceEvent pauseSourceEvent = new(nameof(InvokeInterstitial), true);
                     eventAggregator.Publish(this, pauseSourceEvent);
                 }
                 void onCloseCallback(bool isSuccess)
                 {
                     Logger.CreateText(this, nameof(onCloseCallback), isSuccess);
-                    parameters.OnClose?.Invoke(isSuccess);
+                    InvokeGuarded(parameters.OnClose, isSuccess, nameof(InterstitialParameters.OnClose));
                     if (isSuccess)
                     {
                         lastInterstitialSuccess = DateTime.Now;
@@ -202,17 +203,18 @@ namespace MirraGames.SDK.Common
                     return;
                 }
                 // Invoke rewarded
+                // Game callbacks run guarded: an exception in them must never skip the ad pause or its release.
                 void onOpenCallback()
                 {
                     Logger.CreateText(this, nameof(onOpenCallback));
-                    parameters.OnOpen?.Invoke();
+                    InvokeGuarded(parameters.OnOpen, nameof(RewardedParameters.OnOpen));
                     PauseSourceEvent pauseSourceEvent = new(nameof(InvokeRewarded), true);
                     eventAggregator.Publish(this, pauseSourceEvent);
                 }
                 void onCloseCallback(bool isSuccess)
                 {
                     Logger.CreateText(this, nameof(onCloseCallback), isSuccess);
-                    parameters.OnClose?.Invoke(isSuccess);
+                    InvokeGuarded(parameters.OnClose, isSuccess, nameof(RewardedParameters.OnClose));
                     if (isSuccess)
                     {
                         lastRewardedSuccess = DateTime.Now;
@@ -241,6 +243,30 @@ namespace MirraGames.SDK.Common
                 PlacementId = rewardTag
             };
             InvokeRewarded(parameters);
+        }
+
+        private void InvokeGuarded(Action callback, string name)
+        {
+            try
+            {
+                callback?.Invoke();
+            }
+            catch (Exception exception)
+            {
+                Logger.CreateError(this, name, exception);
+            }
+        }
+
+        private void InvokeGuarded(Action<bool> callback, bool value, string name)
+        {
+            try
+            {
+                callback?.Invoke(value);
+            }
+            catch (Exception exception)
+            {
+                Logger.CreateError(this, name, exception);
+            }
         }
 
     }

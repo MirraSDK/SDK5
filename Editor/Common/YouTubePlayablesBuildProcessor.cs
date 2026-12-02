@@ -4,6 +4,7 @@ using UnityEditor.Build.Reporting;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Reflection;
 using UnityEngine;
 using MirraGames.SDK.Common;
 
@@ -12,7 +13,13 @@ namespace MirraGames.SDK.Editor
     public class YouTubePlayablesBuildProcessor : IPreprocessBuildWithReport, IPostprocessBuildWithReport
     {
         public int callbackOrder => -1000;
-        private const string YT_TEMPLATE_NAME = "PROJECT:MirraYoutubePlayablesTemplate";
+
+        // DreamsTemplate serves every portal; this template variable switches it to YouTube Playables mode.
+        private const string YouTubeTemplateVariable = "YOUTUBE_PLAYABLES";
+
+        // The variable's value before a YouTube build switched it on, restored once that build ends.
+        private static bool isYouTubeVariableSet;
+        private static string previousYouTubeVariableValue;
 
         private bool IsYouTubeBuild()
         {
@@ -31,11 +38,13 @@ namespace MirraGames.SDK.Editor
             if (!IsYouTubeBuild()) return;
             Debug.Log("<color=cyan>[YouTubePlayables] PRE-BUILD: Template found. Disabling compression...</color>");
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
+            EnableYouTubeTemplateVariable();
         }
 
         public void OnPostprocessBuild(BuildReport report)
         {
             Debug.Log($"<color=yellow>[YouTubePlayables] POST-BUILD triggered. Result: {report.summary.result}</color>");
+            RestoreYouTubeTemplateVariable();
 
             if (report.summary.result == BuildResult.Failed || report.summary.result == BuildResult.Cancelled)
             {
@@ -51,6 +60,51 @@ namespace MirraGames.SDK.Editor
 
             Debug.Log("<color=green>[YouTubePlayables] Starting to package .data and .wasm into ZIP...</color>");
             ProcessBuildFolder(report.summary.outputPath);
+        }
+
+        // A template that declares YOUTUBE_PLAYABLES (DreamsTemplate) gets it switched on for a YouTube build. Unity passes
+        // a custom template variable only when its name is registered for the project, so the name is registered first.
+        private static void EnableYouTubeTemplateVariable()
+        {
+            if (!TemplateDeclares(YouTubeTemplateVariable)) return;
+            if (!RegisterTemplateVariable(YouTubeTemplateVariable))
+            {
+                Debug.LogWarning($"[YouTubePlayables] This editor has no PlayerSettings.templateCustomKeys. Set {YouTubeTemplateVariable} to true in Player Settings.");
+                return;
+            }
+            if (!isYouTubeVariableSet) previousYouTubeVariableValue = PlayerSettings.GetTemplateCustomValue(YouTubeTemplateVariable);
+            isYouTubeVariableSet = true;
+            PlayerSettings.SetTemplateCustomValue(YouTubeTemplateVariable, "true");
+            // A failed build may skip the post-build callback; the editor restores the value once the build is over.
+            EditorApplication.delayCall += RestoreYouTubeTemplateVariable;
+            Debug.Log($"<color=cyan>[YouTubePlayables] PRE-BUILD: {YouTubeTemplateVariable} set to true for this build.</color>");
+        }
+
+        private static void RestoreYouTubeTemplateVariable()
+        {
+            if (!isYouTubeVariableSet) return;
+            isYouTubeVariableSet = false;
+            PlayerSettings.SetTemplateCustomValue(YouTubeTemplateVariable, previousYouTubeVariableValue ?? "");
+        }
+
+        // PROJECT:<name> templates live in Assets/WebGLTemplates/<name>; built-in APPLICATION: templates declare nothing.
+        private static bool TemplateDeclares(string variable)
+        {
+            const string projectPrefix = "PROJECT:";
+            string template = PlayerSettings.WebGL.template;
+            if (string.IsNullOrEmpty(template) || !template.StartsWith(projectPrefix)) return false;
+            string indexPath = Path.Combine(Application.dataPath, Naming.WebGLTemplates, template.Substring(projectPrefix.Length), "index.html");
+            return File.Exists(indexPath) && File.ReadAllText(indexPath).Contains(variable);
+        }
+
+        // PlayerSettings.templateCustomKeys is internal: the Player Settings window fills it when a template is selected.
+        private static bool RegisterTemplateVariable(string variable)
+        {
+            PropertyInfo keys = typeof(PlayerSettings).GetProperty("templateCustomKeys", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+            if (keys == null || !keys.CanWrite || keys.PropertyType != typeof(string[])) return false;
+            string[] registered = (string[])keys.GetValue(null) ?? new string[0];
+            if (!registered.Contains(variable)) keys.SetValue(null, registered.Concat(new[] { variable }).ToArray());
+            return true;
         }
 
         public static void ProcessBuildFolder(string buildFolderPath)
@@ -94,5 +148,6 @@ namespace MirraGames.SDK.Editor
             else
                 Debug.LogWarning("[YouTubePlayables] WARNING: No .data or .wasm files found to package!");
         }
+
     }
 }

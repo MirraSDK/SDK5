@@ -5,9 +5,14 @@ using UnityEngine.UIElements;
 
 namespace MirraGames.SDK.Features {
 
-    public class PlayerAccount_Features : FeaturesContainer {
+#if UNITY_6000_0_OR_NEWER
+    [UxmlElement]
+#endif
+    public partial class PlayerAccount_Features : FeaturesContainer {
 
+#if !UNITY_6000_0_OR_NEWER
         public new class UxmlFactory : UxmlFactory<PlayerAccount_Features> { }
+#endif
 
         public PlayerAccount_Features() {
             SetInfo("Player Account", nameof(IPlayer), nameof(PlayerAccountProvider));

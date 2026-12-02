@@ -11,7 +11,9 @@ namespace MirraGames.SDK.Common {
         private const string PROVIDER_TEXT_ELEMENT = "provider-text";
         private const string CONTENT_CONTAINER_ELEMENT = "content-container";
 
+#if !UNITY_6000_0_OR_NEWER
         public new class UxmlFactory : UxmlFactory<FeaturesContainer> { }
+#endif
 
         protected List<FeatureBoolean> featureBooleanList = new();
         protected List<FeatureString> featureStringList = new();

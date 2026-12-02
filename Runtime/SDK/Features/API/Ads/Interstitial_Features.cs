@@ -5,9 +5,14 @@ using UnityEngine.UIElements;
 
 namespace MirraGames.SDK.Features {
 
-    internal class Interstitial_Features : FeaturesContainer {
+#if UNITY_6000_0_OR_NEWER
+    [UxmlElement]
+#endif
+    internal partial class Interstitial_Features : FeaturesContainer {
 
+#if !UNITY_6000_0_OR_NEWER
         public new class UxmlFactory : UxmlFactory<Interstitial_Features> { }
+#endif
 
         public Interstitial_Features() {
             SetInfo("Interstitial", nameof(IAds), nameof(AdsProvider));

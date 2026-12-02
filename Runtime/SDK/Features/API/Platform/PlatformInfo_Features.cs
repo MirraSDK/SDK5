@@ -4,9 +4,14 @@ using UnityEngine.UIElements;
 
 namespace MirraGames.SDK.Features {
 
-    public class PlatformInfo_Features : FeaturesContainer {
+#if UNITY_6000_0_OR_NEWER
+    [UxmlElement]
+#endif
+    public partial class PlatformInfo_Features : FeaturesContainer {
 
+#if !UNITY_6000_0_OR_NEWER
         public new class UxmlFactory : UxmlFactory<PlatformInfo_Features> { }
+#endif
 
         public PlatformInfo_Features() {
             SetInfo("Platform Info", nameof(IPlatform), nameof(PlatformInfoProvider));

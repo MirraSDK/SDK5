@@ -5,9 +5,14 @@ using UnityEngine.UIElements;
 
 namespace MirraGames.SDK.Features {
 
-    public class ProductPurchase_Features : FeaturesContainer {
+#if UNITY_6000_0_OR_NEWER
+    [UxmlElement]
+#endif
+    public partial class ProductPurchase_Features : FeaturesContainer {
 
+#if !UNITY_6000_0_OR_NEWER
         public new class UxmlFactory : UxmlFactory<ProductPurchase_Features> { }
+#endif
 
         public ProductPurchase_Features() {
             SetInfo("Product Purchase", nameof(IPayments), nameof(PaymentsProvider));

@@ -4,9 +4,14 @@ using UnityEngine.UIElements;
 
 namespace MirraGames.SDK.Features {
 
-    public class GameplayReporter_Features : FeaturesContainer {
+#if UNITY_6000_0_OR_NEWER
+    [UxmlElement]
+#endif
+    public partial class GameplayReporter_Features : FeaturesContainer {
 
+#if !UNITY_6000_0_OR_NEWER
         public new class UxmlFactory : UxmlFactory<GameplayReporter_Features> { }
+#endif
 
         public GameplayReporter_Features() {
             SetInfo("Gameplay Reporter", nameof(IAnalytics), nameof(GameplayReporterProvider));

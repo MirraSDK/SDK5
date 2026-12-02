@@ -1,10 +1,12 @@
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
+using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using UnityEngine;
 using MirraGames.SDK.Common;
 
@@ -123,13 +125,17 @@ namespace MirraGames.SDK.Editor
             }
 
             var filesToZip = Directory.GetFiles(webBuildFolder, "*.data")
-                                      .Concat(Directory.GetFiles(webBuildFolder, "*.wasm"));
+                                      .Concat(Directory.GetFiles(webBuildFolder, "*.wasm"))
+                                      .Concat(ListedDataFiles(buildFolderPath))
+                                      .Select(Path.GetFullPath)
+                                      .Distinct()
+                                      .ToList();
 
             int zippedCount = 0;
             foreach (var filePath in filesToZip)
             {
                 string fileName = Path.GetFileName(filePath);
-                string zipFilePath = Path.Combine(webBuildFolder, fileName + ".zip");
+                string zipFilePath = filePath + ".zip";
 
                 if (File.Exists(zipFilePath)) File.Delete(zipFilePath);
 
@@ -149,5 +155,22 @@ namespace MirraGames.SDK.Editor
                 Debug.LogWarning("[YouTubePlayables] WARNING: No .data or .wasm files found to package!");
         }
 
+        // Unity 6.6 progressive asset loading has no single .data file: index.html lists every data file, relative to the
+        // build root, in primaryDataUrls and secondaryDataUrls, and the template downloads each one as <path>.zip.
+        private static IEnumerable<string> ListedDataFiles(string buildFolderPath)
+        {
+            string indexPath = Path.Combine(buildFolderPath, "index.html");
+            if (!File.Exists(indexPath)) yield break;
+            string html = File.ReadAllText(indexPath);
+            foreach (Match list in Regex.Matches(html, @"(?:primary|secondary)DataUrls:\s*(\[[^\]]*\])"))
+            {
+                foreach (Match item in Regex.Matches(list.Groups[1].Value, "\"((?:[^\"\\\\]|\\\\.)*)\""))
+                {
+                    string relativePath = Regex.Unescape(item.Groups[1].Value).Replace('/', Path.DirectorySeparatorChar);
+                    string filePath = Path.Combine(buildFolderPath, relativePath);
+                    if (File.Exists(filePath)) yield return filePath;
+                }
+            }
+        }
     }
 }

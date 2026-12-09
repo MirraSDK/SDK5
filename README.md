@@ -30,7 +30,7 @@ You will need to use Toolkit window for selecting build configuration, changing 
 ## How to use
 
 Detailed information about MirraSDK5 and its API available here:<br/>
-https://romanlee17.gitbook.io/mirrasdk
+https://mirragamesai.github.io/MirraGamesDocs/en/mirrasdk/
 
 ## Supported Web platforms
 

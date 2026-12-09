@@ -37,7 +37,6 @@ namespace MirraGames.SDK.Common
         MirraHub,
         PlaygamaBridge,
         LumixGames,
-        WelwiseGames,
         Playgama,
         Facebook,
         QATool,

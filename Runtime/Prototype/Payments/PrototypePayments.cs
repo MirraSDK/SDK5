@@ -48,9 +48,10 @@ namespace MirraGames.SDK.Prototype {
             purchaseElement.Q<Button>(Naming.SuccessWithSupply).RegisterCallback<ClickEvent>(clickEvent => {
                 RegisterPurchase(productTag);
                 RegisterShadowSource(Naming.Purchase, false);
-                purchaseSuccessCallback?.Invoke();
                 purchaseElement.Hide();
                 isPurchaseVisible = false;
+                // Counts the delivery like a portal purchase does, so a restore does not deliver it again.
+                SupplyProduct(productTag, purchaseSuccessCallback);
             });
             purchaseElement.Q<Button>(Naming.SuccessWithoutSupply).RegisterCallback<ClickEvent>(clickEvent => {
                 RegisterPurchase(productTag);

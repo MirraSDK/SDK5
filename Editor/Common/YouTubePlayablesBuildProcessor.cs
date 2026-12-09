@@ -23,6 +23,10 @@ namespace MirraGames.SDK.Editor
         private static bool isYouTubeVariableSet;
         private static string previousYouTubeVariableValue;
 
+        // The compression format before a YouTube build disabled it, restored once that build ends.
+        private static bool isCompressionFormatSet;
+        private static WebGLCompressionFormat previousCompressionFormat;
+
         private bool IsYouTubeBuild()
         {
             if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.WebGL) return false;
@@ -42,13 +46,18 @@ namespace MirraGames.SDK.Editor
             ApplyYouTubeTemplateVariable(isYouTubeBuild);
             if (!isYouTubeBuild) return;
             Debug.Log("<color=cyan>[YouTubePlayables] PRE-BUILD: Template found. Disabling compression...</color>");
+            if (!isCompressionFormatSet) previousCompressionFormat = PlayerSettings.WebGL.compressionFormat;
+            isCompressionFormatSet = true;
             PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
+            // A failed build may skip the post-build callback; the editor restores the format once the build is over.
+            EditorApplication.delayCall += RestoreCompressionFormat;
         }
 
         public void OnPostprocessBuild(BuildReport report)
         {
             Debug.Log($"<color=yellow>[YouTubePlayables] POST-BUILD triggered. Result: {report.summary.result}</color>");
             RestoreYouTubeTemplateVariable();
+            RestoreCompressionFormat();
 
             if (report.summary.result == BuildResult.Failed || report.summary.result == BuildResult.Cancelled)
             {
@@ -84,6 +93,13 @@ namespace MirraGames.SDK.Editor
             // A failed build may skip the post-build callback; the editor restores the value once the build is over.
             EditorApplication.delayCall += RestoreYouTubeTemplateVariable;
             Debug.Log($"<color=cyan>[YouTubePlayables] PRE-BUILD: {YouTubeTemplateVariable} set to {value} for this build.</color>");
+        }
+
+        private static void RestoreCompressionFormat()
+        {
+            if (!isCompressionFormatSet) return;
+            isCompressionFormatSet = false;
+            PlayerSettings.WebGL.compressionFormat = previousCompressionFormat;
         }
 
         private static void RestoreYouTubeTemplateVariable()

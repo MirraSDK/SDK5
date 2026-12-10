@@ -42,7 +42,6 @@ These web platforms are recognized automatically by integrated `mirraSDK.js` fra
 - GamePix (https://www.gamepix.com/)
 - Lagged (https://lagged.com/)
 - OK (https://ok.ru/games)
-- PlayDeck (https://www.playdeck.io/)
 - Poki (https://poki.com/)
 - VK (https://vk.com/games)
 - Y8 (https://www.y8.com/)

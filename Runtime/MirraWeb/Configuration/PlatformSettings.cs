@@ -22,7 +22,6 @@ namespace MirraGames.SDK.MirraWeb
         // [SerializeField] public GamePix_PropertyGroup gamePix;
         // [SerializeField] public Poki_PropertyGroup poki;
         // [SerializeField] public CoolMath_PropertyGroup coolMath;
-        // [SerializeField] public PlayDeck_PropertyGroup playDeck;
 
         public PlatformSettings()
         {
@@ -39,7 +38,6 @@ namespace MirraGames.SDK.MirraWeb
             // gamePix = new GamePix_PropertyGroup();
             // poki = new Poki_PropertyGroup();
             // coolMath = new CoolMath_PropertyGroup();
-            // playDeck = new PlayDeck_PropertyGroup();
         }
 
         public PlatformSettings(PreferencesReader preferencesReader)

@@ -37,7 +37,8 @@ namespace MirraGames.SDK.Common
         MirraHub,
         PlaygamaBridge,
         LumixGames,
-        Playgama,
+        // 34 was WelwiseGames. Unity saves enum fields as numbers, so the members below keep theirs.
+        Playgama = 35,
         Facebook,
         QATool,
         Discord,

@@ -3,7 +3,8 @@
     "rootNamespace": "MirraGames.SDK.Editor",
     "references": [
         "MirraGames.SDK",
-        "MirraGames.SDK.Common"
+        "MirraGames.SDK.Common",
+        "MirraGames.SDK.MirraWeb"
     ],
     "includePlatforms": [
         "Editor"

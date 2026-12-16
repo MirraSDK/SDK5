@@ -14,6 +14,18 @@ namespace MirraGames.SDK.MirraWeb {
         [SerializeField] public bool adsAutoplay = false;
         [SerializeField] public string adsLocale = "en";
         [SerializeField] public float interstitialInterval = 0;
+        // Builds with DreamsTemplate pass gameId to the template, which shows a preroll while the build downloads.
+        [SerializeField] public bool showLoadingPreroll = true;
+
+        public override BoolProperty[] GetBoolProperties() {
+            return new BoolProperty[] {
+                new(
+                    "Preroll During Loading",
+                    () => showLoadingPreroll,
+                    (value) => { showLoadingPreroll = value; }
+                )
+            };
+        }
 
         public override StringProperty[] GetStringProperties() {
             return new StringProperty[] {

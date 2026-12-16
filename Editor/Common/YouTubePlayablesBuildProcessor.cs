@@ -5,7 +5,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
-using System.Reflection;
 using System.Text.RegularExpressions;
 using UnityEngine;
 using MirraGames.SDK.Common;
@@ -19,9 +18,7 @@ namespace MirraGames.SDK.Editor
         // DreamsTemplate serves every portal; this template variable switches it to YouTube Playables mode.
         private const string YouTubeTemplateVariable = "YOUTUBE_PLAYABLES";
 
-        // The variable's value before a WebGL build set it from the build configuration, restored once that build ends.
-        private static bool isYouTubeVariableSet;
-        private static string previousYouTubeVariableValue;
+        private static readonly WebGLTemplateVariable youTubeVariable = new WebGLTemplateVariable(YouTubeTemplateVariable);
 
         // The compression format before a YouTube build disabled it, restored once that build ends.
         private static bool isCompressionFormatSet;
@@ -56,7 +53,7 @@ namespace MirraGames.SDK.Editor
         public void OnPostprocessBuild(BuildReport report)
         {
             Debug.Log($"<color=yellow>[YouTubePlayables] POST-BUILD triggered. Result: {report.summary.result}</color>");
-            RestoreYouTubeTemplateVariable();
+            youTubeVariable.Restore();
             RestoreCompressionFormat();
 
             if (report.summary.result == BuildResult.Failed || report.summary.result == BuildResult.Cancelled)
@@ -76,22 +73,17 @@ namespace MirraGames.SDK.Editor
         }
 
         // In a template that declares YOUTUBE_PLAYABLES (DreamsTemplate) the build configuration alone decides the mode: true
-        // for the YouTube Playables configuration, false for every other build, whatever Player Settings hold. Unity passes
-        // a custom template variable only when its name is registered for the project, so the name is registered first.
+        // for the YouTube Playables configuration, false for every other build, whatever Player Settings hold.
         private static void ApplyYouTubeTemplateVariable(bool isYouTubeBuild)
         {
-            if (!TemplateDeclares(YouTubeTemplateVariable)) return;
-            if (!RegisterTemplateVariable(YouTubeTemplateVariable))
+            if (!youTubeVariable.IsDeclared()) return;
+            if (!youTubeVariable.Register())
             {
                 Debug.LogWarning($"[YouTubePlayables] This editor has no PlayerSettings.templateCustomKeys. Set {YouTubeTemplateVariable} to {(isYouTubeBuild ? "true" : "false")} in Player Settings.");
                 return;
             }
             string value = isYouTubeBuild ? "true" : "false";
-            if (!isYouTubeVariableSet) previousYouTubeVariableValue = PlayerSettings.GetTemplateCustomValue(YouTubeTemplateVariable);
-            isYouTubeVariableSet = true;
-            PlayerSettings.SetTemplateCustomValue(YouTubeTemplateVariable, value);
-            // A failed build may skip the post-build callback; the editor restores the value once the build is over.
-            EditorApplication.delayCall += RestoreYouTubeTemplateVariable;
+            youTubeVariable.SetForBuild(value);
             Debug.Log($"<color=cyan>[YouTubePlayables] PRE-BUILD: {YouTubeTemplateVariable} set to {value} for this build.</color>");
         }
 
@@ -100,33 +92,6 @@ namespace MirraGames.SDK.Editor
             if (!isCompressionFormatSet) return;
             isCompressionFormatSet = false;
             PlayerSettings.WebGL.compressionFormat = previousCompressionFormat;
-        }
-
-        private static void RestoreYouTubeTemplateVariable()
-        {
-            if (!isYouTubeVariableSet) return;
-            isYouTubeVariableSet = false;
-            PlayerSettings.SetTemplateCustomValue(YouTubeTemplateVariable, previousYouTubeVariableValue ?? "");
-        }
-
-        // PROJECT:<name> templates live in Assets/WebGLTemplates/<name>; built-in APPLICATION: templates declare nothing.
-        private static bool TemplateDeclares(string variable)
-        {
-            const string projectPrefix = "PROJECT:";
-            string template = PlayerSettings.WebGL.template;
-            if (string.IsNullOrEmpty(template) || !template.StartsWith(projectPrefix)) return false;
-            string indexPath = Path.Combine(Application.dataPath, Naming.WebGLTemplates, template.Substring(projectPrefix.Length), "index.html");
-            return File.Exists(indexPath) && File.ReadAllText(indexPath).Contains(variable);
-        }
-
-        // PlayerSettings.templateCustomKeys is internal: the Player Settings window fills it when a template is selected.
-        private static bool RegisterTemplateVariable(string variable)
-        {
-            PropertyInfo keys = typeof(PlayerSettings).GetProperty("templateCustomKeys", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
-            if (keys == null || !keys.CanWrite || keys.PropertyType != typeof(string[])) return false;
-            string[] registered = (string[])keys.GetValue(null) ?? new string[0];
-            if (!registered.Contains(variable)) keys.SetValue(null, registered.Concat(new[] { variable }).ToArray());
-            return true;
         }
 
         public static void ProcessBuildFolder(string buildFolderPath)
